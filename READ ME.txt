@@ -1,0 +1,161 @@
+Kayzee Products and Gems Limited: Database Design & Implementation
+
+1. Executive Summary
+
+This project documents the design, normalization, and implementation of a comprehensive relational database for Kayzee Products and Gems Limited, a two-decade-old solid mineral mining, refining, and sales company located in Jos, Nigeria.
+
+The Business Problem
+
+The company's operations, which span multiple departments including Mining, Logistics, Operations, Maintenance, and Finance, were managed using a traditional, non-scalable database system (e.g., Excel). This legacy approach created significant operational risks, including data redundancy, a lack of data integrity, and no centralized source of truth. As a result, critical business functions—such as tracking inventory, managing customer orders, monitoring equipment maintenance, and recording financial transactions—were siloed and inefficient.
+
+The Solution
+
+To solve this, I designed and implemented a robust, secure, and scalable **relational database management system (RDBMS) using MySQL**. The primary objective was to transition the company from its basic system to an advanced, centralized SQL database that mirrors and supports its complex operational workflows.
+
+The development process followed a formal methodology:
+1.  Database Narrative & Business Rules: Defined the information needs and operational rules for every department, from mining excavation to customer sales.
+2.  Entity Relationship Diagram (ERD): Developed a complete logical schema to model key business entities, including `CUSTOMER`, `ORDERS`, `PRODUCT`, `EMPLOYEE`, `DEPARTMENT`, `EQUIPMENT`, `MAINTENANCE`, and `INVENTORY`.
+3.  Database Normalization: Systematically structured the database to ensure data integrity and eliminate redundancy. The schema was normalized from a single pre-normalization table through First (1NF), Second (2NF), and **Third (3NF)** normal forms.
+4.  SQL Implementation: Translated the final 3NF schema into **SQL DDL** (Data Definition Language) to create the tables, define primary/foreign keys, and establish all relationships and constraints. The database was then populated with sample data using **SQL DML** (Data Manipulation Language).
+
+Business Value & Impact
+
+This database serves as the new foundational blueprint for the company's entire operation. It provides a powerful tool that:
+Streamlines Operations:** Enables real-time tracking of high-value assets (gemstones, minerals) from excavation to final sale.
+Enhances Data Integrity:** Eliminates data redundancy and ensures all departments (e.g., `FINANCE`, `INVENTORY`, `ORDERS`) pull from a single, reliable source of truth.
+Facilitates Data-Driven Decisions:** Allows management to run complex SQL queries to answer critical business questions, such as identifying out-of-stock products, calculating total maintenance costs for specific equipment, or analyzing sales performance by customer.
+
+2. Business Objectives & Information Needs
+
+The primary objective of the database is to transition the company from a basic Excel system to an advanced and secured SQL database management system.
+
+This transition enables:
+Centralized Repository: Creation of a single source of truth to eliminate data silos and ensure data consistency across all departments.
+Comprehensive Tracking: Meticulous tracking and management of the flow of precious gemstones and solid minerals through all operational stages: mining, refining, inventory, and sales.
+Departmental Integration: Consolidation of critical information for all key departments, focusing on products, employees, and customers.
+Operational Support: Efficient management of inventory, logistics, sales and marketing records, financial transactions, and equipment maintenance schedules.
+
+3. Tools & Technologies
+
+Database:** MySQL (MariaDB)
+Data Modeling: Entity Relationship Diagram (ERD) using Crow's Foot Notation
+Database Design: Full Database Normalization (1NF, 2NF, 3NF), Data Integrity Constraints (`UNSIGNED`, `CHECK`, `NOT NULL`)
+Language: SQL (DDL, DML, DCL)
+Advanced Features: Triggers, Stored Procedures, Views, Indexing, Role-Based Access Control (RBAC)
+Documentation: Data Dictionary, Business Rule Definition
+
+4. Database Schema & ERD
+
+The final database schema is normalized to 3NF and consists of 12 primary tables. The Entity Relationship Diagram (ERD) below illustrates the logical structure and relationships between these entities.
+
+Core Entities: `CUSTOMER`, `ORDERS`, `ORDER_ITEM`, `PRODUCT`, `EMPLOYEE`, `DEPARTMENT`
+Operational Entities: `EQUIPMENT`, `MAINTENANCE`, `INVENTORY`, `FINANCE`
+Subtype Entities: `GEMSTONE`, `SOLID_MINERAL` (related to `PRODUCT`)
+Key Relationships:
+    * `DEPARTMENT` has many `EMPLOYEE`s (1:M)
+    * `CUSTOMER` places many `ORDERS` (1:M)
+    * `PRODUCT` has one `INVENTORY` record (1:1)
+    * `EQUIPMENT` undergoes many `MAINTENANCE` records (1:M)
+    * `PRODUCT` is a supertype to `GEMSTONE` and `SOLID_MINERAL` (Generalization/Specialization)
+
+5. Advanced Database Features (Production Readiness)
+
+This project moves beyond academic design to include features essential for a real-world, production database, focusing on automation, security, performance, and usability.
+
+a. Data Integrity & Constraints
+Business rules are enforced at the database level to ensure data is always valid:
+`UNSIGNED`: All financial (`MAINT_COST`, `PROD_PRICE`) and quantity (`INV_QTY`, `ORDER_QTY`) columns are set to `UNSIGNED`, making it impossible to enter a negative value.
+`CHECK` Constraints: Categorical data is restricted to valid entries. For example, `EQUIPMENT.EQUIP_STAT` is limited to 'Operational', 'Maintenance', or 'Out of Service'.
+`NOT NULL` & `DEFAULT`: Key fields are set to `NOT NULL` and assigned logical defaults (e.g., `INV_QTY` defaults to 0) to prevent null data issues.
+
+b. Automation (Triggers)
+A trigger (`trg_AfterOrderItemInsert`) was created to automate inventory management. When a new item is added to the `ORDER_ITEM` table, this trigger automatically subtracts the `ORDER_QTY` from the corresponding `PROD_ID` in the `INVENTORY` table, providing a real-time, accurate stock count.
+
+c. Encapsulation (Views & Stored Procedures)
+Complex queries are encapsulated into re-usable, secure objects:
+`V_OutOfStockProducts` (View):** A simple virtual table that gives the sales and inventory teams an immediate list of all products with an inventory quantity of 0.
+`sp_GetMaintCostForEquipment` (Stored Procedure):** A parameterized procedure that allows an analyst to find the total maintenance cost for a specific piece of equipment for a given year without needing to write a complex `JOIN` (`CALL sp_GetMaintCostForEquipment('CAT 310_001', 2023)`). `sp_GetCustomerSpending` (Stored Procedure):** Allows the sales team to retrieve total spending for a customer in a date range.
+
+d. Security (Role-Based Access Control)
+A full Role-Based Access Control (RBAC) system was designed:
+Roles Created: `sales_role`, `finance_role`, and `maintenance_role`.
+Permissions: Each role is granted the *minimum necessary permissions*. For example, the `sales_role` can `SELECT` products and `INSERT` new orders, but cannot `SELECT` from the `FINANCE` table. This prevents unauthorized data access.
+Users: Sample users (`sales_user`, `finance_user`) were created and assigned these roles.
+
+e. Performance (Indexing)
+Indexes were added to critical columns that are frequently used in `WHERE` clauses (e.g., `CUSTOMER.CSTM_LNAME`, `EQUIPMENT.EQUIP_NAME`). These indexes will dramatically speed up query performance as the tables grow to millions of rows.
+
+6. How to Use This Project
+
+The project is broken into three distinct SQL scripts for controlled execution.
+
+a.  Clone the repository:
+    ```bash
+    git clone [your-repo-url]
+    ```
+b.  Create the Database: In your MySQL tool, create a new database:
+    ```sql
+    CREATE DATABASE IF NOT EXISTS kayzee_db;
+    ```
+c.  Select the Database: Ensure you are operating within the newly created database before running the scripts:
+    ```bash```
+       USE kayzee_db;
+d.  Execute 1_schema.sql: Run this script first. It creates all tables, defines primary/foreign keys, adds data integrity constraints (like UNSIGNED, CHECK), and sets up performance indexes.
+
+e. Execute 2_data.sql: Run this script second. It populates the tables with the provided sample data.
+
+f. Execute 3_advanced.sql: Run this script last. It adds the sophisticated database objects: the inventory update TRIGGER, the V_OutOfStockProducts VIEW, the STORED PROCEDURES (sp_GetMaintCostForEquipment, sp_GetCustomerSpending), and the ROLE-based security setup.
+
+g. Explore and Test: You can now query the tables directly or test the advanced features:
+
+-- Query the view for out-of-stock items
+SELECT * FROM V_OutOfStockProducts;
+
+-- Call the stored procedure to get maintenance costs for a specific excavator in 2023
+CALL sp_GetMaintCostForEquipment('CAT 310_001', 2023);
+
+-- Call the stored procedure to get spending for customer 'Johnson' in Q1 2023
+CALL sp_GetCustomerSpending('Johnson', '2023-01-01', '2023-03-31');
+
+
+7. Business Impact & Strategic Value
+
+This database solution directly addresses critical operational bottlenecks at Kayzee Products and Gems Limited, transforming the company's data from a passive, siloed liability into a strategic, centralized asset.
+
+Enables Full-Cycle Financial Visibility: By linking the `FINANCE` and `MAINTENANCE` tables directly to operational `DEPARTMENTS`, this database provides an accurate, real-time view of all transactions. For the first time, management can track the total cost of ownership (TCO) for high-value mining equipment and precisely attribute all expenses, enabling data-driven budgeting and financial planning.
+
+Eliminates Inventory & Order Discrepancies: The schema enforces a direct relationship between `ORDER_ITEM` and `INVENTORY`, and the `trg_AfterOrderItemInsert` trigger automates stock updates. This ensures that the sales team cannot promise or sell products that are not verifiably in stock, preventing stock discrepancies and dramatically improving order fulfillment accuracy.
+
+Establishes a 360-Degree Customer View: By integrating `CUSTOMER` data with the `ORDERS` and `ORDER_ITEM` tables, this system creates a powerful, unified customer profile. The sales department is now empowered to analyze purchasing patterns, identify high-value clients, and segment customers for targeted marketing—capabilities that were impossible under the previous system.
+
+Creates a Single Source of Truth: This project's most significant impact is its migration from a high-risk, siloed Excel-based system to an advanced, secure SQL database. By eliminating data silos and ensuring all departments pull from the same, consistent data, this database provides the foundational data integrity required for all future scaling and analysis.
+
+8. What I Did Differently (Process & Strategy)
+
+Beyond the technical implementation, the *process* was key to ensuring the solution's success and relevance.
+
+1.  Business-First Design: Instead of beginning with tables, I started by interviewing stakeholders and documenting the explicit business rules and information needs for every single department, from Mining to Finance. This ensured that the resulting database schema was a one-to-one match for the company's real-world operational workflows.
+
+2.  Comprehensive Documentation: I developed a full "Databook", not just a SQL script. This serves as a complete technical manual for the database, detailing the data dictionary, ERM components, and business logic. This documentation is critical for long-term maintenance, onboarding new developers, and ensuring system continuity.
+
+3.  Designing for Scalability: The schema was intentionally designed for future growth. For example, the `PRODUCT` entity is sub-typed into `GEMSTONE` and `SOLID_MINERAL`. This structure allows the company to add new product categories with unique attributes in the future without requiring a costly and complex redesign of the core database.
+
+9. Key Technical Lessons Learned
+
+This project was a deep-dive into the practical application of database theory. My key takeaways came from bridging the gap between academic concepts and real-world implementation:
+
+The Practicality of Normalization: I learned that normalization is not just a theoretical exercise. Moving from a pre-normalized table to 3NF was a systematic process of identifying and resolving data anomalies. I gained hands-on experience in spotting and eliminating partial dependencies (to achieve 2NF) and transitive dependencies (to achieve 3NF), which directly prevents the data redundancy and update issues that plagued the company's old Excel system.
+
+The Nuances of ERD Modeling: I reinforced my understanding of ERD conventions, particularly the distinction between strong (identifying) and weak (non-identifying) relationships. This project required correctly modeling `ORDER_ITEM` as a weak entity dependent on `ORDERS` and `PRODUCT`, which was critical for accurately representing the business logic.
+
+Precision in Schema Diagramming: I learned that strict adherence to diagramming conventions is essential for communication. In my reflection, I noted the importance of correctly placing foreign keys (below the line in an ERD) and using proper notation (dotted vs. solid lines for relationships) to ensure the schema is unambiguous and can be perfectly understood by other stakeholders.
+
+10. Future Work & Scalability
+
+This SQL database is the foundational layer. The true business value is unlocked by building analytics and automation on top of it. The next steps for this project would be:
+
+1.  Automated ETL Pipeline: Develop an automated **ETL (Extract, Transform, Load) pipeline using Python and PySpark to feed live operational data from mining sensors, sales terminals, and logistics trackers into this database in real-time. This would transition the database from a static repository to a live source of business intelligence.
+
+2.  Interactive BI Dashboard: Build an executive-facing Tableau dashboard connected directly to this database. The dashboard would visualize Key Performance Indicators (KPIs) such as real-time inventory levels, monthly maintenance costs by department, and customer sales trends, enabling at-a-glance decision-making for leadership.
+
+3.  Predictive Inventory Management: Leverage the historical `ORDERS` and `ORDER_ITEM` data to build a time-series forecasting model in Python (Scikit-learn/Pandas). This model would predict future demand for specific gemstones and minerals, allowing the company to move from reactive to predictive inventory management and optimize its supply chain.

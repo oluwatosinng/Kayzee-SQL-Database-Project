@@ -1,0 +1,255 @@
+-- Kayzee Products and Gems Limited - Database Schema
+-- Target RDBMS: MySQL / MariaDB (Modern Versions Recommended for CHECK constraints)
+
+-- Ensure you have created and selected the database before running this script.
+-- Example:
+-- CREATE DATABASE IF NOT EXISTS kayzee_db;
+-- USE kayzee_db;
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+-- --------------------------------------------------------
+--                  TABLE CREATION
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `CUSTOMER`
+--
+DROP TABLE IF EXISTS `CUSTOMER`;
+CREATE TABLE `CUSTOMER` (
+  `CSTM_ID` int(11) NOT NULL,
+  `CSTM_TYPE` varchar(50) DEFAULT 'Local',
+  `CSTM_FNAME` varchar(50) NOT NULL,
+  `CSTM_LNAME` varchar(50) NOT NULL,
+  `CSTM_PHONE` char(15) DEFAULT NULL,
+  `CSTM_DOB` date DEFAULT NULL,
+  `CSTM_ADD` varchar(100) DEFAULT NULL,
+  `CSTM_CITY` varchar(50) DEFAULT NULL,
+  `CSTM_ST` char(2) DEFAULT NULL,
+  `CSTM_ZIP` char(5) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `DEPARTMENT`
+--
+DROP TABLE IF EXISTS `DEPARTMENT`;
+CREATE TABLE `DEPARTMENT` (
+  `DEPT_ID` int(11) NOT NULL,
+  `DEPT_NAME` varchar(50) NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `EMPLOYEE`
+--
+DROP TABLE IF EXISTS `EMPLOYEE`;
+CREATE TABLE `EMPLOYEE` (
+  `EMP_ID` int(11) NOT NULL,
+  `DEPT_ID` int(11) DEFAULT NULL,
+  `EMP_FNAME` varchar(50) NOT NULL,
+  `EMP_LNAME` varchar(50) NOT NULL,
+  `EMP_PHONE` varchar(15) DEFAULT NULL,
+  `EMP_DOB` date DEFAULT NULL,
+  `EMP_ADD` varchar(100) DEFAULT NULL,
+  `EMP_CITY` varchar(50) DEFAULT NULL,
+  `EMP_ST` char(2) DEFAULT NULL,
+  `EMP_ZIP` char(5) DEFAULT NULL,
+  `EMP_HIRE_DATE` date NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `EQUIPMENT`
+--
+DROP TABLE IF EXISTS `EQUIPMENT`;
+CREATE TABLE `EQUIPMENT` (
+  `EQUIP_ID` int(11) NOT NULL,
+  `DEPT_ID` int(11) DEFAULT NULL,
+  `EQUIP_NAME` varchar(50) NOT NULL,
+  `EQUIP_TYPE` varchar(50) DEFAULT NULL,
+  `EQUIP_STAT` varchar(50) NOT NULL DEFAULT 'Operational'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `FINANCE`
+--
+DROP TABLE IF EXISTS `FINANCE`;
+CREATE TABLE `FINANCE` (
+  `TRANSC_ID` int(11) NOT NULL,
+  `DEPT_ID` int(11) DEFAULT NULL,
+  `TRANSC_TYPE` varchar(50) NOT NULL,
+  `TRANSC_AMOUNT` decimal(10,2) UNSIGNED NOT NULL DEFAULT 0.00,
+  `TRANSC_DATE` date NOT NULL,
+  `TRANSC_DESC` varchar(100) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `PRODUCT`
+--
+DROP TABLE IF EXISTS `PRODUCT`;
+CREATE TABLE `PRODUCT` (
+  `PROD_ID` int(11) NOT NULL,
+  `PROD_NAME` varchar(50) NOT NULL,
+  `PROD_TYPE` varchar(50) NOT NULL,
+  `PROD_PRICE` decimal(10,2) UNSIGNED NOT NULL DEFAULT 0.00
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `GEMSTONE`
+--
+DROP TABLE IF EXISTS `GEMSTONE`;
+CREATE TABLE `GEMSTONE` (
+  `PROD_ID` int(11) NOT NULL,
+  `GEM_CLA` varchar(50) DEFAULT NULL,
+  `GEM_COL` varchar(50) DEFAULT NULL,
+  `GEM_CUT` varchar(50) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `SOLID_MINERAL`
+--
+DROP TABLE IF EXISTS `SOLID_MINERAL`;
+CREATE TABLE `SOLID_MINERAL` (
+  `PROD_ID` int(11) NOT NULL,
+  `MIN_COMP` varchar(50) DEFAULT NULL,
+  `MIN_HARD` int(11) DEFAULT NULL,
+  `MIN_DEN` decimal(10,2) DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `INVENTORY`
+--
+DROP TABLE IF EXISTS `INVENTORY`;
+CREATE TABLE `INVENTORY` (
+  `INV_ID` int(11) NOT NULL,
+  `PROD_ID` int(11) DEFAULT NULL,
+  `INV_QTY` int(11) UNSIGNED NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `MAINTENANCE`
+--
+DROP TABLE IF EXISTS `MAINTENANCE`;
+CREATE TABLE `MAINTENANCE` (
+  `MAINT_ID` int(11) NOT NULL,
+  `EQUIP_ID` int(11) DEFAULT NULL,
+  `MAINT_DATE` date NOT NULL,
+  `MAINT_TYPE` varchar(50) DEFAULT NULL,
+  `MAINT_DESC` varchar(100) DEFAULT NULL,
+  `MAINT_COST` decimal(10,2) UNSIGNED NOT NULL DEFAULT 0.00
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `ORDERS`
+--
+DROP TABLE IF EXISTS `ORDERS`;
+CREATE TABLE `ORDERS` (
+  `ORDER_ID` int(11) NOT NULL,
+  `CSTM_ID` int(11) DEFAULT NULL,
+  `ORDER_TIME` datetime NOT NULL,
+  `ORDER_AMOUNT` decimal(10,2) UNSIGNED NOT NULL DEFAULT 0.00
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `ORDER_ITEM`
+--
+DROP TABLE IF EXISTS `ORDER_ITEM`;
+CREATE TABLE `ORDER_ITEM` (
+  `ORDERITEM_ID` int(11) NOT NULL,
+  `ORDER_ID` int(11) DEFAULT NULL,
+  `PROD_ID` int(11) DEFAULT NULL,
+  `ORDER_QTY` int(11) UNSIGNED NOT NULL DEFAULT 1,
+  `ITEM_PRICE` decimal(10,2) UNSIGNED NOT NULL DEFAULT 0.00
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+
+-- --------------------------------------------------------
+--                  PRIMARY KEYS
+-- --------------------------------------------------------
+
+ALTER TABLE `CUSTOMER` ADD PRIMARY KEY (`CSTM_ID`);
+ALTER TABLE `DEPARTMENT` ADD PRIMARY KEY (`DEPT_ID`);
+ALTER TABLE `EMPLOYEE` ADD PRIMARY KEY (`EMP_ID`);
+ALTER TABLE `EQUIPMENT` ADD PRIMARY KEY (`EQUIP_ID`);
+ALTER TABLE `FINANCE` ADD PRIMARY KEY (`TRANSC_ID`);
+ALTER TABLE `GEMSTONE` ADD PRIMARY KEY (`PROD_ID`);
+ALTER TABLE `INVENTORY` ADD PRIMARY KEY (`INV_ID`);
+ALTER TABLE `MAINTENANCE` ADD PRIMARY KEY (`MAINT_ID`);
+ALTER TABLE `ORDERS` ADD PRIMARY KEY (`ORDER_ID`);
+ALTER TABLE `ORDER_ITEM` ADD PRIMARY KEY (`ORDERITEM_ID`);
+ALTER TABLE `PRODUCT` ADD PRIMARY KEY (`PROD_ID`);
+ALTER TABLE `SOLID_MINERAL` ADD PRIMARY KEY (`PROD_ID`);
+
+-- --------------------------------------------------------
+--                  UNIQUE KEYS & INDEXES
+-- --------------------------------------------------------
+
+ALTER TABLE `DEPARTMENT` ADD UNIQUE KEY `uidx_dept_name` (`DEPT_NAME`);
+ALTER TABLE `PRODUCT` ADD UNIQUE KEY `uidx_prod_name` (`PROD_NAME`);
+ALTER TABLE `INVENTORY` ADD UNIQUE KEY `uidx_inv_prod_id` (`PROD_ID`); -- Each product only has one inventory record
+
+ALTER TABLE `CUSTOMER` ADD KEY `idx_cstm_lname` (`CSTM_LNAME`);
+ALTER TABLE `EQUIPMENT` ADD KEY `idx_equip_name` (`EQUIP_NAME`);
+ALTER TABLE `MAINTENANCE` ADD KEY `idx_maint_date` (`MAINT_DATE`);
+
+ALTER TABLE `EMPLOYEE` ADD KEY `fk_emp_dept_id` (`DEPT_ID`);
+ALTER TABLE `EQUIPMENT` ADD KEY `fk_equip_dept_id` (`DEPT_ID`);
+ALTER TABLE `FINANCE` ADD KEY `fk_fin_dept_id` (`DEPT_ID`);
+ALTER TABLE `MAINTENANCE` ADD KEY `fk_maint_equip_id` (`EQUIP_ID`);
+ALTER TABLE `ORDERS` ADD KEY `fk_order_cstm_id` (`CSTM_ID`);
+ALTER TABLE `ORDER_ITEM` ADD KEY `fk_oi_order_id` (`ORDER_ID`);
+ALTER TABLE `ORDER_ITEM` ADD KEY `fk_oi_prod_id` (`PROD_ID`);
+
+-- --------------------------------------------------------
+--                  FOREIGN KEY CONSTRAINTS
+-- --------------------------------------------------------
+
+ALTER TABLE `EMPLOYEE`
+  ADD CONSTRAINT `fk_employee_department` FOREIGN KEY (`DEPT_ID`) REFERENCES `DEPARTMENT` (`DEPT_ID`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `EQUIPMENT`
+  ADD CONSTRAINT `fk_equipment_department` FOREIGN KEY (`DEPT_ID`) REFERENCES `DEPARTMENT` (`DEPT_ID`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `FINANCE`
+  ADD CONSTRAINT `fk_finance_department` FOREIGN KEY (`DEPT_ID`) REFERENCES `DEPARTMENT` (`DEPT_ID`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `GEMSTONE`
+  ADD CONSTRAINT `fk_gemstone_product` FOREIGN KEY (`PROD_ID`) REFERENCES `PRODUCT` (`PROD_ID`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `INVENTORY`
+  ADD CONSTRAINT `fk_inventory_product` FOREIGN KEY (`PROD_ID`) REFERENCES `PRODUCT` (`PROD_ID`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE `MAINTENANCE`
+  ADD CONSTRAINT `fk_maintenance_equipment` FOREIGN KEY (`EQUIP_ID`) REFERENCES `EQUIPMENT` (`EQUIP_ID`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `ORDERS`
+  ADD CONSTRAINT `fk_orders_customer` FOREIGN KEY (`CSTM_ID`) REFERENCES `CUSTOMER` (`CSTM_ID`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `ORDER_ITEM`
+  ADD CONSTRAINT `fk_orderitem_orders` FOREIGN KEY (`ORDER_ID`) REFERENCES `ORDERS` (`ORDER_ID`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `fk_orderitem_product` FOREIGN KEY (`PROD_ID`) REFERENCES `PRODUCT` (`PROD_ID`) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE `SOLID_MINERAL`
+  ADD CONSTRAINT `fk_solidmineral_product` FOREIGN KEY (`PROD_ID`) REFERENCES `PRODUCT` (`PROD_ID`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- --------------------------------------------------------
+--                  CHECK CONSTRAINTS
+-- (May require modern MySQL >= 8.0.16 or MariaDB >= 10.2.1)
+-- --------------------------------------------------------
+
+ALTER TABLE `CUSTOMER`
+  ADD CONSTRAINT `CHK_CSTM_TYPE` CHECK (`CSTM_TYPE` IN ('Local','International'));
+
+ALTER TABLE `EQUIPMENT`
+  ADD CONSTRAINT `CHK_EQUIP_STAT` CHECK (`EQUIP_STAT` IN ('Operational','Maintenance','Out of Service'));
+
+ALTER TABLE `FINANCE`
+  ADD CONSTRAINT `CHK_TRANSC_TYPE` CHECK (`TRANSC_TYPE` IN ('Income','Expense'));
+
+ALTER TABLE `PRODUCT`
+  ADD CONSTRAINT `CHK_PROD_TYPE` CHECK (`PROD_TYPE` IN ('Gemstone','Solid Mineral'));
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
